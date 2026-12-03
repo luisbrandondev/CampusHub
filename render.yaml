@@ -11,3 +11,19 @@ services:
         value: "false"
       - key: JWT_SECRETO
         sync: false
+      - key: ADMIN_PROD_EMAIL
+        sync: false
+      - key: ADMIN_PROD_NAME
+        sync: false
+      - key: ADMIN_PROD_CODE
+        sync: false
+      - key: ADMIN_PROD_PASSWORD_HASH
+        sync: false
+      - key: STUDENT_PROD_EMAIL
+        sync: false
+      - key: STUDENT_PROD_NAME
+        sync: false
+      - key: STUDENT_PROD_CODE
+        sync: false
+      - key: STUDENT_PROD_PASSWORD_HASH
+        sync: false

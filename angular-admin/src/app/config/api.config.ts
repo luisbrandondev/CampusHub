@@ -1,2 +1,3 @@
-// Único punto de configuración: los componentes nunca escriben esta URL.
-export const API_URL = 'http://localhost:3000';
+// Angular reemplaza este archivo por environment.production en el build de producción.
+import { environment } from '../../environments/environment';
+export const API_URL = environment.apiUrl;

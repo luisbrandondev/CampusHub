@@ -143,6 +143,22 @@ En Vercel configura el proyecto sobre este monorepo con estos valores:
 
 `API_URL` se usa en el servidor de Next.js y conserva `http://127.0.0.1:3000` como valor local mediante `next-publico/.env.example`. El `db.json` se mantiene en el repositorio; el plan gratuito de Render no ofrece persistencia local garantizada, por lo que sus cambios pueden perderse al reiniciar o redeployar. Para datos permanentes se requeriría un almacenamiento externo, fuera de este alcance.
 
+### Frontends independientes en Vercel
+
+Cada frontend puede publicarse como un proyecto separado usando el mismo repositorio:
+
+| Proyecto Vercel | Root Directory | Build Command | Variable de producción |
+|---|---|---|---|
+| Angular | `angular-admin` | `npm run build` | La URL se fija en `environment.production.ts` |
+| React | `react-estudiante` | `npm run build` | `VITE_API_URL=https://campushub-api-bhqq.onrender.com` |
+| Vue | `vue-kiosko` | `npm run build` | `VITE_API_URL=https://campushub-api-bhqq.onrender.com` |
+
+Los tres proyectos incluyen `vercel.json` para que las rutas internas no devuelvan 404 al actualizar. Angular conserva localhost durante desarrollo y usa la URL Render en producción. React y Vue usan sus respectivos `.env.production.example` como plantilla; nunca se deben subir archivos `.env` reales.
+
+### Credenciales privadas de producción
+
+En Render define `ADMIN_PROD_EMAIL`, `ADMIN_PROD_NAME`, `ADMIN_PROD_CODE`, `ADMIN_PROD_PASSWORD_HASH`, `STUDENT_PROD_EMAIL`, `STUDENT_PROD_NAME`, `STUDENT_PROD_CODE` y `STUDENT_PROD_PASSWORD_HASH` como variables privadas. Los dos campos `*_PASSWORD_HASH` deben ser hashes bcrypt, no contraseñas. Se pueden generar localmente con `bcryptjs`; por ejemplo, `node -e "import('bcryptjs').then(async ({default:b})=>console.log(await b.hash(process.argv[1], 10)))" "CONTRASEÑA_LOCAL"`. Render mantiene `ALLOW_DEMO_CREDENTIALS=false`, así que las cuentas ficticias conocidas no pueden administrar la instancia pública.
+
 ## Recorrido integrado
 
 1. Iniciar sesión en React y crear una reserva futura en un laboratorio disponible.
