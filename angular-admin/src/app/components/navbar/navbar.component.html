@@ -8,6 +8,6 @@
       <a class="nav-link" routerLink="/laboratorios" routerLinkActive="active" ariaCurrentWhenActive="page">Laboratorios</a>
       <a class="nav-link" routerLink="/reservas" routerLinkActive="active" ariaCurrentWhenActive="page">Reservas</a>
     </div>
-    <div class="admin-label"><span class="avatar" aria-hidden="true">AD</span><span>Administración<small>Entorno de práctica local</small></span></div>
+    <div class="admin-label"><span class="avatar" aria-hidden="true">AD</span><span>Administración<small>{{ auth.usuario()?.nombre || 'Acceso requerido' }}</small></span><button [hidden]="!auth.estaAutenticado()" type="button" class="btn btn-sm btn-outline-secondary ms-2" (click)="cerrarSesion()">Salir</button></div>
   </nav>
 </header>

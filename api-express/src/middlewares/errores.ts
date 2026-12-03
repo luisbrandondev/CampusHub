@@ -1,0 +1,4 @@
+import type { ErrorRequestHandler, Request, Response, NextFunction } from 'express';
+export function registrarPeticion(req: Request, res: Response, next: NextFunction): void { const inicio = Date.now(); res.on('finish', () => console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - inicio}ms`)); next(); }
+export const manejarErrores: ErrorRequestHandler = (err: Error & { status?: number; errores?: string[] }, req, res, next) => { console.error(err); res.status(err.status ?? 500).json({ error: err.message ?? 'Error interno del servidor', ...(err.errores ? { errores: err.errores } : {}) }); };
+export function error(status: number, message: string, errores?: string[]): Error & { status: number; errores?: string[] } { const err = Object.assign(new Error(message), { status, errores }); return err; }

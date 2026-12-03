@@ -8,5 +8,7 @@ out-tsc/
 angular-admin/src/core/
 .env.*
 !.env.example
+!.env.production.example
 .next/
+.api-express-dist/
 next-env.d.ts

@@ -1,4 +1,4 @@
-# CampusHub Labs — Avances 1 a 4
+# CampusHub Labs — Avances 1 a 5
 
 Proyecto de JavaScript Avanzado (100000SI56), ciclo 6. Sistema de consulta y reserva de laboratorios: cuatro frontends consumen la misma API REST.
 
@@ -22,19 +22,19 @@ npm ci
 npm start
 ```
 
-El segundo comando inicia la API y los cuatro frontends. Detener con **Ctrl + C**.
+El segundo comando inicia Express y los cuatro frontends. Detener con **Ctrl + C**.
 No ejecutar simultáneamente otro servidor en esos mismos puertos.
 
 | Módulo | Dirección | Comando individual desde la raíz |
 |---|---|---|
-| API simulada | http://localhost:3000 | `npm run api` |
+| API Express | http://localhost:3000 | `npm run api:express` |
 | Angular: administración | http://localhost:4200 | `npm run admin` |
 | React: estudiante | http://localhost:5173 | `npm run estudiante` |
 | Vue: kiosko | http://localhost:5174 | `npm run kiosko` |
 | Next.js: portal público | http://localhost:3001 | `npm run publico` |
 
-**Cuenta React de demostración:** `u20260001@utp.edu.pe` / `est123`.
-La administración Angular abre directamente en esta etapa.
+**Credenciales ficticias de demostración:** estudiante `u20260001@utp.edu.pe` / `est123`; administrador `admin1@utp.edu.pe` / `admin123`.
+React usa JWT para reservas. Angular solicita login de administrador y protege sus rutas. Vue y Next solo consumen endpoints públicos.
 
 La API debe estar encendida también al consultar Next.js. Las URL se configuran con los archivos `.env.example` de React, Vue y Next; Angular usa `src/app/config/api.config.ts`.
 
@@ -44,6 +44,7 @@ La API debe estar encendida también al consultar Next.js. Las URL se configuran
 CampusHub/
 ├── core-js/           # Validadores, clases, estadísticas y grilla compartida
 ├── api-mock/          # JSON Server 0.17.4, datos y colección Postman
+├── api-express/        # Backend Express en TypeScript, JWT, bcryptjs y persistencia
 ├── angular-admin/     # CRUD de laboratorios y aprobación/rechazo
 ├── react-estudiante/  # Catálogo, login y reservas del estudiante
 ├── vue-kiosko/        # Disponibilidad diaria
@@ -73,7 +74,7 @@ Se conservan `core-js/core.test.js` y la colección Postman porque la guía los 
 | Crear y cancelar con Axios | Instancia con baseURL, timeout e interceptor en `services/api.js`; POST y DELETE desde `useReservas.js` |
 | Resumen con Alova | `ResumenEstudiante.jsx` usa useRequest; caché de 30 s por estudiante y botón que fuerza actualización |
 | Custom hook | `useReservas(usuarioId)` devuelve datos, cargando, error, crear y cancelar; también actualizar y revision |
-| Login | GET /usuarios?correo=, comparación de contraseña simulada, perfil sin contraseña en AuthContext y localStorage |
+| Login (avance 3) | GET /usuarios?correo= y comparación local; reemplazado en avance 5 por `POST /auth/login` con JWT |
 | Estados de pantalla | Carga, error con reintento y lista vacía en las consultas |
 | Integración | Angular hace PATCH /reservas/:id; React consulta cada 15 s o al pulsar Actualizar reservas |
 
@@ -109,6 +110,32 @@ Para comprobar SSR, abrir **Ver código fuente** de `http://localhost:3001/labor
 | Vue | Plantilla declarativa; props bajan y emit comunica selección | ref y computed; v-model enlaza el filtro | Una sola pantalla de kiosko | Cliente |
 | Next.js | Reutiliza React, pero distingue servidor y navegador | Datos de consulta en servidor; formulario con useState | Carpetas app y parámetros [id]/[codigo] | SSR para consultas; cliente solo donde hay interacción |
 
+## Avance 5: Express, JWT e integración final
+
+`api-express` reemplaza a json-server en el puerto 3000. Está organizado en TypeScript dentro de `src/routes`, `src/controllers`, `src/middlewares` y `src/data`; `npm start` compila con `tsc` antes de iniciar los servicios. Persiste con `fs/promises`, valida con `core-js`, registra peticiones, centraliza errores y usa JWT con expiración de 2 horas. Las contraseñas de `db.json` se almacenan con bcryptjs.
+
+- Angular: `AuthService`, guard de administrador e interceptor HTTP con Bearer JWT.
+- React: `POST /auth/login`, sesión persistente e interceptor de Axios; Fetch y Alova envían el JWT.
+- Vue: catálogo y disponibilidad diaria mediante `/laboratorios` y `/reservas?fecha=...`.
+- Next: SSR del catálogo/detalle y consulta pública por código; nunca devuelve `usuarioId`.
+- Las consultas públicas de reservas requieren `fecha`, `codigo` o rango de fechas. Las consultas por `usuarioId`, creación, cancelación, cambios de estado y estadísticas requieren autenticación según el rol.
+
+## Despliegue opcional: Render y Vercel
+
+La API está preparada para Render mediante `render.yaml`: usa `npm ci && npm run build:api` para compilar y `npm run start --workspace api-express` para iniciar. Express usa `PORT` asignado por Render, escucha en `0.0.0.0` y expone `GET /health`. Define en Render `JWT_SECRETO` con un valor largo, aleatorio y privado. `NODE_ENV=production` y `ALLOW_DEMO_CREDENTIALS=false` impiden que las cuentas administrativas ficticias del README administren la instancia pública; se conservan solo para el entorno local.
+
+En Vercel configura el proyecto sobre este monorepo con estos valores:
+
+| Campo | Valor |
+|---|---|
+| Root Directory | raíz del repositorio |
+| Framework | Next.js |
+| Install Command | `npm ci` |
+| Build Command | `npm run build:next` |
+| Variable de entorno | `API_URL=https://TU-SERVICIO.onrender.com` |
+
+`API_URL` se usa en el servidor de Next.js y conserva `http://127.0.0.1:3000` como valor local mediante `next-publico/.env.example`. El `db.json` se mantiene en el repositorio; el plan gratuito de Render no ofrece persistencia local garantizada, por lo que sus cambios pueden perderse al reiniciar o redeployar. Para datos permanentes se requeriría un almacenamiento externo, fuera de este alcance.
+
 ## Recorrido integrado
 
 1. Iniciar sesión en React y crear una reserva futura en un laboratorio disponible.
@@ -138,7 +165,7 @@ La entrega utiliza las etiquetas `avance-3` y `avance-4`. Los avances anteriores
 
 ## Alcance y uso de IA
 
-JSON Server es un backend académico sin autenticación ni validación de negocio en el servidor. La comprobación previa del cliente no evita solicitudes simultáneas desde dos navegadores. La validación central, los permisos y JWT corresponden al avance 5. No usar datos o contraseñas personales.
+`api-mock` se conserva como respaldo de los avances 1 a 4, pero `npm start` ya no lo inicia. El backend activo es Express y aplica validación, permisos, persistencia, reglas de cruce y JWT. No usar datos o contraseñas personales.
 
 Se utilizó ChatGPT/Codex para apoyar la implementación, los comentarios, la revisión y las pruebas. Cada integrante debe revisar, comprender y explicar el código; esta asistencia no sustituye sus contribuciones reales ni la sustentación individual.
 

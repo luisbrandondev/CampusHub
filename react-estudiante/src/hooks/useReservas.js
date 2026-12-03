@@ -68,7 +68,7 @@ export function useReservas(usuarioId) {
       const errores = validarFormularioReserva(valores, usuarioId, laboratorios, reservas);
       if (Object.keys(errores).length) return { errores };
       const nueva = construirReserva(valores, usuarioId, reservas);
-      delete nueva.id; // JSON Server asigna el identificador al persistir.
+      delete nueva.id;
       const { data: reserva } = await api.post('/reservas', nueva);
       invalidarResumen(usuarioId);
       await actualizar();

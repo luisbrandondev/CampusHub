@@ -1,6 +1,6 @@
 import { createContext, useState } from 'react';
-import { autenticarLocal } from '../utils/auth.js';
 import { consultar } from '../services/api.js';
+import { TOKEN_KEY } from '../services/api.js';
 import { esCorreoUTP } from '../core/validadores.js';
 export const AuthContext = createContext(null);
 const CLAVE = 'campushub-estudiante';
@@ -8,7 +8,7 @@ const CLAVE = 'campushub-estudiante';
 function leerSesion() {
   try {
     const usuario = JSON.parse(localStorage.getItem(CLAVE));
-    return usuario?.rol === 'estudiante' && usuario?.id && typeof usuario.nombre === 'string'
+    return usuario?.rol === 'estudiante' && usuario?.id && typeof usuario.nombre === 'string' && localStorage.getItem(TOKEN_KEY)
       ? usuario
       : null;
   } catch {
@@ -24,14 +24,14 @@ export function AuthProvider({ children }) {
     const limpio = correo.trim().toLowerCase();
     if (!esCorreoUTP(limpio)) return { error: 'Ingresa tu correo institucional @utp.edu.pe.' };
     try {
-      const usuarios = await consultar('/usuarios?correo=' + encodeURIComponent(limpio));
-      const resultado = autenticarLocal(limpio, password, usuarios);
-      if (resultado.usuario) {
-        // Guardamos el perfil sin contraseña. El login es simulado hasta el avance 5.
-        localStorage.setItem(CLAVE, JSON.stringify(resultado.usuario));
-        setUsuario(resultado.usuario);
-      }
-      return resultado;
+      const respuesta = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ correo: limpio, password }) });
+      const datos = await respuesta.json();
+      if (!respuesta.ok) return { error: datos.error || 'No se pudo iniciar sesión.' };
+      if (datos.usuario.rol !== 'estudiante') return { error: 'Este portal es para estudiantes. La administración se realiza en Angular.' };
+      localStorage.setItem(CLAVE, JSON.stringify(datos.usuario));
+      localStorage.setItem(TOKEN_KEY, datos.token);
+      setUsuario(datos.usuario);
+      return { usuario: datos.usuario };
     } catch (error) {
       return { error: error.message };
     }
@@ -39,6 +39,7 @@ export function AuthProvider({ children }) {
 
   function cerrarSesion() {
     localStorage.removeItem(CLAVE);
+    localStorage.removeItem(TOKEN_KEY);
     setUsuario(null);
   }
 

@@ -2,6 +2,8 @@
 import axios from 'axios';
 
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+export const TOKEN_KEY = 'campushub-estudiante-token';
+export function tokenSesion() { return localStorage.getItem(TOKEN_KEY); }
 
 export function mensajeHttp(estado) {
   if (estado === 404) return 'El registro solicitado no existe.';
@@ -15,7 +17,8 @@ export function mensajeHttp(estado) {
 export async function consultar(ruta, signal) {
   let respuesta;
   try {
-    respuesta = await fetch(`${API_URL}${ruta}`, { signal, cache: 'no-store' });
+    const token = tokenSesion();
+    respuesta = await fetch(`${API_URL}${ruta}`, { signal, cache: 'no-store', headers: token ? { Authorization: `Bearer ${token}` } : {} });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new Error('No se pudo conectar con la API. Comprueba el puerto 3000.');
@@ -25,6 +28,11 @@ export async function consultar(ruta, signal) {
 }
 
 export const api = axios.create({ baseURL: API_URL, timeout: 10000 });
+api.interceptors.request.use((config) => {
+  const token = tokenSesion();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
 // El interceptor concentra la traducción de errores de todas las operaciones Axios.
 api.interceptors.response.use(

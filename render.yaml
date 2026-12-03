@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: campushub-api
+    runtime: node
+    buildCommand: npm ci && npm run build:api
+    startCommand: npm run start --workspace api-express
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOW_DEMO_CREDENTIALS
+        value: "false"
+      - key: JWT_SECRETO
+        sync: false

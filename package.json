@@ -6,6 +6,7 @@
   "workspaces": [
     "core-js",
     "api-mock",
+    "api-express",
     "angular-admin",
     "react-estudiante",
     "vue-kiosko",
@@ -15,8 +16,10 @@
     "node": "^22.12.0 || ^24.0.0"
   },
   "scripts": {
-    "start": "node scripts/dev.mjs",
+    "start": "npm run build:api && node scripts/dev.mjs",
+    "build:api": "npm run build --workspace api-express",
     "api": "npm run api --workspace api-mock",
+    "api:express": "npm run dev --workspace api-express",
     "admin": "npm run start --workspace angular-admin",
     "sync-core": "node scripts/sync-core.mjs && node scripts/sync-react.mjs",
     "test": "npm run test --workspace core-js",

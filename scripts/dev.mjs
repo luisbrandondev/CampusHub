@@ -1,4 +1,4 @@
-// Inicia los cuatro frontends y la API con un solo comando.
+// Inicia Express y los cuatro frontends con un solo comando.
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -10,9 +10,9 @@ const cargarReact = createRequire(new URL('../react-estudiante/package.json', im
 const viteCli = new URL('bin/vite.js', pathToFileURL(cargarReact.resolve('vite/package.json')));
 const servicios = [
   {
-    cli: 'node_modules/json-server/lib/cli/bin.js',
-    args: ['--watch', 'db.json', '--host', '127.0.0.1', '--port', '3000'],
-    cwd: 'api-mock/',
+    cli: '.api-express-dist/src/index.js',
+    args: [],
+    cwd: './',
   },
   {
     cli: 'node_modules/@angular/cli/bin/ng.js',
@@ -61,4 +61,4 @@ procesos.forEach((proceso) => {
 });
 process.on('SIGINT', () => cerrar());
 process.on('SIGTERM', () => cerrar());
-console.log('API :3000 | Angular :4200 | React :5173 | Vue :5174 | Next :3001 | Detener: Ctrl+C');
+console.log('API Express :3000 | Angular :4200 | React :5173 | Vue :5174 | Next :3001 | Detener: Ctrl+C');
