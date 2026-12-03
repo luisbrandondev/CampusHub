@@ -11,14 +11,12 @@ const base = `http://127.0.0.1:${port}`;
 
 async function request(path: string, options: RequestInit = {}) {
   const response = await fetch(`${base}${path}`, options);
-  const body = await response.text();
-  let data: any = null;
-  try {
-    data = JSON.parse(body);
-  } catch {
-    data = { texto: body };
-  }
-  return { response, data };
+  assert.match(
+    response.headers.get('content-type') ?? '',
+    /^application\/json(?:;|$)/i,
+    `${options.method ?? 'GET'} ${path} (${response.status}) debe devolver JSON`,
+  );
+  return { response, data: await response.json() };
 }
 
 async function login(correo: string, password: string) {
@@ -58,8 +56,24 @@ test('integra perfiles, permisos, aprobación, cancelación y liberación', asyn
     assert.equal(Object.hasOwn(perfilAdmin.data, 'password'), false);
 
     const datos = { laboratorioId: 1, fecha: '2099-12-20', horaInicio: '08:00', horaFin: '09:00', motivo: 'Prueba de integración' };
+    const invalida = await request('/reservas', {
+      method: 'POST', headers: auth(estudiante), body: JSON.stringify({ ...datos, horaFin: '07:30' }),
+    });
+    assert.equal(invalida.response.status, 400);
+    assert.deepEqual(invalida.data, {
+      error: 'Datos de reserva inválidos',
+      errores: ['La hora final 07:30 debe ser mayor que 08:00.'],
+    });
+
     const pendiente = await request('/reservas', { method: 'POST', headers: auth(estudiante), body: JSON.stringify(datos) });
     assert.equal(pendiente.response.status, 201);
+    const cruzada = await request('/reservas', {
+      method: 'POST', headers: auth(otroEstudiante),
+      body: JSON.stringify({ ...datos, horaInicio: '08:30', horaFin: '09:30' }),
+    });
+    assert.equal(cruzada.response.status, 409);
+    assert.deepEqual(cruzada.data, { error: 'La reserva se cruza con otra reserva activa' });
+
     const detalle = await request(`/reservas/${pendiente.data.id}`, { headers: auth(estudiante) });
     assert.equal(detalle.response.status, 200);
     const bloqueado = await request(`/reservas/${pendiente.data.id}`, { method: 'DELETE', headers: auth(otroEstudiante) });

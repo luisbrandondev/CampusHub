@@ -6,7 +6,7 @@ export function registrarPeticion(req: Request, res: Response, next: NextFunctio
   next();
 }
 
-export const manejarErrores: ErrorRequestHandler = (err: Error & { status?: number; errores?: string[] }, req, res) => {
+export const manejarErrores: ErrorRequestHandler = (err: Error & { status?: number; errores?: string[] }, req, res, _next) => {
   console.error(err);
   res.status(err.status ?? 500).json({ error: err.message ?? 'Error interno del servidor', ...(err.errores ? { errores: err.errores } : {}) });
 };
