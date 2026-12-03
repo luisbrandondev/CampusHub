@@ -5,7 +5,7 @@ import DetalleEspacio from '../components/DetalleEspacio.jsx';
 import EstadoVacio from '../components/EstadoVacio.jsx';
 import HorariosLaboratorio from '../components/HorariosLaboratorio.jsx';
 import Icono from '../components/Icono.jsx';
-import { inicioReserva } from '../utils/fechas.js';
+import { fechaCampus, inicioReserva } from '../utils/fechas.js';
 import { useConsulta } from '../hooks/useConsulta.js';
 import EstadoConsulta from '../components/EstadoConsulta.jsx';
 
@@ -13,7 +13,9 @@ export default function DetalleLaboratorio() {
   // El ID de la URL determina qué objeto pedimos a la API.
   const { id } = useParams();
   const detalle = useConsulta(`/laboratorios/${encodeURIComponent(id)}`);
-  const horarios = useConsulta(`/reservas?laboratorioId=${encodeURIComponent(id)}`);
+  const horarios = useConsulta(
+    `/reservas?laboratorioId=${encodeURIComponent(id)}&fecha_gte=${fechaCampus()}`,
+  );
   const laboratorio = detalle.datos;
   const reservas = horarios.datos ?? [];
   useTitulo(laboratorio?.nombre ?? 'Laboratorio no encontrado');

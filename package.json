@@ -23,6 +23,7 @@
     "admin": "npm run start --workspace angular-admin",
     "sync-core": "node scripts/sync-core.mjs && node scripts/sync-react.mjs",
     "test": "npm run test --workspace core-js",
+    "test:api": "npm run test --workspace api-express",
     "build": "npm run build:angular && npm run build:react && npm run build:vue && npm run build:next",
     "verificar": "npm test && npm run revisar:componentes && npm run build",
     "restaurar-datos": "node scripts/restaurar-datos.mjs",

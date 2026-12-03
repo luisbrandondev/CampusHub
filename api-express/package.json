@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "tsx watch src/index.ts", "build": "tsc", "start": "node ../.api-express-dist/src/index.js" },
+  "scripts": { "dev": "tsx watch src/index.ts", "build": "tsc", "test": "npm run build && node --test ../.api-express-dist/src/lib/reservas.test.js", "start": "node ../.api-express-dist/src/index.js" },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",

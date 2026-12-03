@@ -119,6 +119,8 @@ Para comprobar SSR, abrir **Ver código fuente** de `http://localhost:3001/labor
 - Vue: catálogo y disponibilidad diaria mediante `/laboratorios` y `/reservas?fecha=...`.
 - Next: SSR del catálogo/detalle y consulta pública por código; nunca devuelve `usuarioId`.
 - Las consultas públicas de reservas requieren `fecha`, `codigo` o rango de fechas. Las consultas por `usuarioId`, creación, cancelación, cambios de estado y estadísticas requieren autenticación según el rol.
+- React puede cancelar reservas propias pendientes o aprobadas mientras aún sean futuras; Express valida la propiedad, el estado y la hora antes de eliminarla.
+- `GET /reservas/:id` devuelve el detalle privado autorizado y los filtros futuros (`fecha_gte`/`fecha_lte`) mantienen la disponibilidad consistente entre React y Vue.
 
 ## Despliegue opcional: Render y Vercel
 

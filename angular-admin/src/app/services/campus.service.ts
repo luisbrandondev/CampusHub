@@ -39,8 +39,11 @@ export class CampusService {
   }
   mensajeError(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 0)
-        return 'No se pudo conectar con la API. Comprueba que npm run api esté activo en el puerto 3000.';
+      if (error.status === 0) return 'No se pudo conectar con la API. Comprueba que Express esté activo.';
+      if (error.status === 400) return error.error?.errores?.join(' ') || 'La solicitud contiene datos inválidos.';
+      if (error.status === 401) return 'Tu sesión no es válida o ha vencido. Inicia sesión nuevamente.';
+      if (error.status === 403) return 'No tienes permisos para realizar esta operación.';
+      if (error.status === 409) return error.error?.error || 'La operación entra en conflicto con el estado actual.';
       if (error.status === 404) return 'El registro solicitado ya no existe.';
       return `La API respondió con el error ${error.status}. Intenta nuevamente.`;
     }
