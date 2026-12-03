@@ -135,7 +135,10 @@ Enlaces de entrega:
 - Backend: [API Express](https://campushub-api-bhqq.onrender.com)
 - Health: [comprobación de salud](https://campushub-api-bhqq.onrender.com/health)
 - Reserva de demostración: [RES-0001](https://campus-hub-olive.vercel.app/reserva/RES-0001)
-- Reserva integrada publicada: [RES-0021](https://campus-hub-olive.vercel.app/reserva/RES-0021)
+  - Reserva integrada verificada: [RES-0001](https://campus-hub-olive.vercel.app/reserva/RES-0001)
+
+  - Corrección de cancelaciones: `GET /reservas/:id` valida JWT y permisos; el estudiante puede cancelar sus reservas pendientes o aprobadas que aún no comienzan, liberando el horario.
+  - Disponibilidad y mensajes: React filtra fechas futuras y Angular muestra mensajes específicos para errores 400, 401, 403 y 409.
 
 En Vercel configura el proyecto sobre este monorepo con estos valores:
 
