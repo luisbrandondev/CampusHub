@@ -124,6 +124,13 @@ Para comprobar SSR, abrir **Ver código fuente** de `http://localhost:3001/labor
 
 La API está preparada para Render mediante `render.yaml`: usa `npm ci && npm run build:api` para compilar y `npm run start --workspace api-express` para iniciar. Express usa `PORT` asignado por Render, escucha en `0.0.0.0` y expone `GET /health`. Define en Render `JWT_SECRETO` con un valor largo, aleatorio y privado. `NODE_ENV=production` y `ALLOW_DEMO_CREDENTIALS=false` impiden que las cuentas administrativas ficticias del README administren la instancia pública; se conservan solo para el entorno local.
 
+Enlaces de entrega:
+
+- Frontend: [CampusHub público](https://campus-hub-olive.vercel.app)
+- Backend: [API Express](https://campushub-api-bhqq.onrender.com)
+- Health: [comprobación de salud](https://campushub-api-bhqq.onrender.com/health)
+- Reserva de demostración: [RES-0001](https://campus-hub-olive.vercel.app/reserva/RES-0001)
+
 En Vercel configura el proyecto sobre este monorepo con estos valores:
 
 | Campo | Valor |
