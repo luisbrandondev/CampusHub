@@ -126,10 +126,14 @@ La API está preparada para Render mediante `render.yaml`: usa `npm ci && npm ru
 
 Enlaces de entrega:
 
-- Frontend: [CampusHub público](https://campus-hub-olive.vercel.app)
+- Angular: [panel administrativo](https://campus-hub-angular-admin.vercel.app)
+- React: [portal del estudiante](https://campus-hub-react-estudiante.vercel.app)
+- Vue: [kiosko de disponibilidad](https://campus-hub-vue-kiosko.vercel.app)
+- Next.js: [portal público](https://campus-hub-olive.vercel.app)
 - Backend: [API Express](https://campushub-api-bhqq.onrender.com)
 - Health: [comprobación de salud](https://campushub-api-bhqq.onrender.com/health)
 - Reserva de demostración: [RES-0001](https://campus-hub-olive.vercel.app/reserva/RES-0001)
+- Reserva integrada publicada: [RES-0021](https://campus-hub-olive.vercel.app/reserva/RES-0021)
 
 En Vercel configura el proyecto sobre este monorepo con estos valores:
 
